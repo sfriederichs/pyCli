@@ -20,6 +20,7 @@ import logging.config
 import getopt
 import sys
 import datetime
+from pathlib import Path
 from cliLib import prettyPrint,ynUserPrompt,formatPath,branch,getCliOpts,progId
 import configparser
 import re
@@ -51,12 +52,13 @@ def logfilepath(arg,removeHandlers=True):
     exists,logFilePath = formatPath(arg)
 
     #Create a new file handler to replace the existing one
+    Path(logFilePath).parent.mkdir(parents=True, exist_ok=True)
     fileHandler = logging.FileHandler(logFilePath, 'a')
 
     #If available, grab the format used in the current file handler
     try:
         formatter = config["handler_logfileHandler"]["formatter"]
-        formatStr = config["formatter_"+str(formatter)]["format"]
+        formatStr = config.get("formatter_"+str(formatter), "format", raw=True)
         formatter = logging.Formatter(formatStr)
     except KeyError:
         #Otherwise, use a default one
@@ -67,7 +69,7 @@ def logfilepath(arg,removeHandlers=True):
     #Remove any existing file loggers 
     log = logging.getLogger()
 
-    if removeHandler:
+    if removeHandlers:
         for handler in log.handlers:
             if isinstance(handler,logging.FileHandler):
                 log.removeHandler(handler)
@@ -115,6 +117,9 @@ def init():
     global formatStr
 
     progId(__doc__)
+
+    #Create the directory before configuring file logging
+    Path("logs").mkdir(parents=True, exist_ok=True)
 
     #If it exists, read default.cfg and populate the global config
     cfgfile("cfg/defaults.cfg",exit=False)
