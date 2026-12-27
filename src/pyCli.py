@@ -21,14 +21,14 @@ import getopt
 import sys
 import datetime
 from pathlib import Path
-from cliLib import prettyPrint,ynUserPrompt,formatPath,branch,getCliOpts,progId
+from cliLib import prettyPrint,ynUserPrompt,formatPath,branch,getCliOpts,progId,decodeConfigValue
 import configparser
 import re
 
 logFilePath = datetime.datetime.now().strftime('logs/log_%H_%M_%d_%m_%Y.log')
 logLevel = logging.DEBUG
 logFormatStr = '%(asctime)s - %(threadName)s - %(funcName)s  - %(levelname)-8s %(message)s'
-config = configparser.ConfigParser()
+config = configparser.ConfigParser(converters={"value": decodeConfigValue})
 
 #Functions to handle command-line arguments
 
