@@ -10,11 +10,21 @@ Miscellaneous functionality best suited to a library file instead of the main fi
 import textwrap
 import logging
 import getopt
+import json
 import sys
 import datetime
 import os
 import shutil
 import re
+
+def decodeConfigValue(value):
+    """Try JSON, then numeric formats, and keep other INI values as text."""
+    for decode in (json.loads, float, int):
+        try:
+            return decode(value)
+        except ValueError:
+            continue
+    return value
 
 def prettyPrint(uglyString):
     """This function properly formats docstrings for printing on the console"""
